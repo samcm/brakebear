@@ -1,0 +1,30 @@
+name: Build otel-metrics pilot image
+
+on:
+  push:
+    branches:
+      - otel-metrics-image
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: a3fc737829b4edebd70f4d8b919ba996a2d87aa0
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/samcm/brakebear:otel-metrics-a3fc737
+          labels: org.opencontainers.image.revision=a3fc737829b4edebd70f4d8b919ba996a2d87aa0
